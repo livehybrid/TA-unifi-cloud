@@ -61,18 +61,16 @@ Example: `sourcetype=unifi:network:status | stats latest(state) by unifi_console
 | Attribute | Value |
 |-----------|-------|
 | **Add-on version** | 1.2.0 |
-| **Tested against** | Splunk Enterprise 10.0 (Python 3.9) and 10.6 (Python 3.13), real Splunk in Docker, on every CI run |
-| **Python runtime** | 3.13 on Splunk 10.2 and later, 3.9 on Splunk 10.1 and earlier |
-| **Expected compatible** | Splunk Enterprise and Cloud 9.3+ and 10.x |
+| **Tested against** | Splunk Enterprise 10.4 and the newest 10.6 (Python 3.13), real Splunk in Docker, on every CI run |
+| **Python runtime** | 3.13 |
+| **Supported** | Splunk Enterprise and Cloud 10.4 and later |
 | **Deployment roles** | Standalone, Distributed, Search Head Clustering |
 | **AppInspect** | Passes the `cloud`, `future` and `private_victoria` tag sets |
 
-Splunk 10.2 and later ship Python 3.9 and 3.13 side by side; this add-on sets
-`python.required = 3.13`, so it runs on 3.13 there. Splunk 10.1 and earlier
-ignore `python.required` and run it on 3.9 (`python.version = python3`), so the
-code and vendored libraries stay 3.9-compatible (`requests < 2.33`,
-`splunk-sdk < 3`). CI runs the integration tests on Splunk 10.0 (Python 3.9)
-and 10.6 (Python 3.13) to hold both.
+The add-on sets `python.required = 3.13`, which every supported Splunk honours,
+so it runs on Python 3.13; CI checks that splunkd launched every input on 3.13.
+New releases support Splunk 10.4 and later. For an older Splunk, use the last
+release that supported it (1.2.0 was tested on 10.0 and 10.6).
 
 ## Testing
 
@@ -81,8 +79,8 @@ All CI runs on GitHub Actions (`.github/workflows/build-test.yaml`):
 | Job | When | What |
 |-----|------|------|
 | `unit-test` | every push | the collector against a synthetic mock (`tests/mock`), Python 3.9 and 3.13: pagination, unsupported endpoints, an offline console, auth failure, TLS verification on and off, Site Manager paging |
-| `integration-test` | every push | the packaged add-on in real Splunk 10.0 and 10.6.0 in Docker, against the same mock as a compose service: install, schemes, exact event counts per sourcetype for Cloud and Local accounts, status events, key never logged, input runs on the expected Python |
-| `live-cloud` | main, weekly, manual | real api.ui.com end to end in Splunk 10.6.0 (repo secret `UNIFI_CLOUD_API_KEY`) |
+| `integration-test` | every push | the packaged add-on in real Splunk 10.4 and the newest 10.6 in Docker, against the same mock as a compose service: install, schemes, exact event counts per sourcetype for Cloud and Local accounts, status events, key never logged, input runs on the expected Python |
+| `live-cloud` | main, weekly, manual | real api.ui.com end to end in the newest Splunk 10.6 (repo secret `UNIFI_CLOUD_API_KEY`) |
 | `live-local` | main, weekly, manual | the collector against a real local console from a self-hosted runner (label `unifi-local`; secrets `UNIFI_LOCAL_URL`, `UNIFI_LOCAL_API_KEY`), no Splunk |
 
 The live jobs never run for pull requests and print counts and field names

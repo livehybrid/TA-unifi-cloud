@@ -25,15 +25,25 @@ concurrency:
   cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 
 jobs:
+  # The Splunk versions CI tests and Splunkbase lists come from one file in
+  # livehybrid/deploy-splunk-app-action (splunk-versions.json).
+  splunk-versions:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.v.outputs.matrix }}
+      newest: ${{ steps.v.outputs.newest }}
+    steps:
+      - id: v
+        uses: livehybrid/deploy-splunk-app-action/splunk-versions@v1
+
   package:
     # Skipped on the weekly schedule (tests only); its dependents skip too.
     if: github.event_name != 'schedule'
-    # ubuntu-24.04 because ubuntu-latest (26.04) has no Python 3.9, which the
-    # add-on build and Splunk 10.1-and-earlier parity need.
+    # ubuntu-24.04 because ubuntu-latest (26.04) has no Python 3.9.
     runs-on: ubuntu-24.04
     steps:
       - name: Package app
-        uses: livehybrid/deploy-splunk-app-action@main
+        uses: livehybrid/deploy-splunk-app-action@v1
         with:
           python-version: "3.9"
 
@@ -41,7 +51,7 @@ jobs:
     # The collector (package/bin/unifi_client.py) against the synthetic mock in
     # tests/mock: pagination, unsupported endpoints, an offline console, auth
     # failure, TLS verification on and off. No Splunk, no network, no secrets.
-    # 3.9 because Splunk 10.1 and earlier run the add-on on it.
+    # 3.9 because the package is still built on it.
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -49,7 +59,7 @@ jobs:
         python: ["3.9", "3.13"]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - run: pip install pytest "requests>=2.32.5,<2.33.0"
@@ -62,29 +72,21 @@ jobs:
     # No secrets, so it runs on every push. Dependabot actors still skip it
     # (estate policy: their PRs need build + AppInspect only).
     if: github.actor != 'dependabot[bot]'
+    needs: splunk-versions
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        # 10.0 is the oldest Splunk this add-on is tested on (Python 3.9);
-        # 10.6.0 is current (Python 3.13).
-        splunk: ["10.0", "10.6.0"]
+        splunk: ${{ fromJSON(needs.splunk-versions.outputs.matrix) }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      # Splunk refuses searches below 5 GB free in its dispatch dir, and the
-      # runner image plus two Splunk images left the 10.6.0 leg under that
-      # (TA-aws-health, 26 Nov 2026). Drop preinstalled toolchains this job
-      # never uses.
       - name: Free runner disk
-        run: |
-          df -h / | tail -1
-          sudo rm -r -f /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          df -h / | tail -1
+        uses: livehybrid/deploy-splunk-app-action/splunk-docker/free-disk@v1
 
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -92,14 +94,14 @@ jobs:
         run: pip install --upgrade splunk-add-on-ucc-framework pytest
 
       - name: Build add-on into stage/
+        # make build widens stage/ to 777 itself (local runs need it too).
         shell: bash
         run: make -C docker build
 
       - name: Start Splunk and the mock (wait for health)
-        working-directory: docker
-        env:
-          SPLUNK_IMAGE_TAG: ${{ matrix.splunk }}
-        run: docker compose up -d --wait --wait-timeout 360
+        uses: livehybrid/deploy-splunk-app-action/splunk-docker/start@v1
+        with:
+          version: ${{ matrix.splunk }}
 
       - name: Run integration suite
         env:
@@ -109,51 +111,40 @@ jobs:
           SPLUNK_CONTAINER: ta_unifi_cloud_splunk
         run: pytest tests/ --ignore=tests/live --ignore=tests/unit -v -ra -p no:cacheprovider
 
+      - name: Inputs ran on the expected Python
+        uses: livehybrid/deploy-splunk-app-action/splunk-docker/expected-python@v1
+        with:
+          container: ta_unifi_cloud_splunk
+          app: TA-unifi-cloud
+
       # Browser checks of the UCC Configuration and Inputs pages, on the same
       # Splunk (after pytest, so neither suite sees the other's inputs).
-      - name: Setup Node
-        if: ${{ !cancelled() }}
-        uses: actions/setup-node@v7
-        with:
-          node-version: "20"
-
-      - name: Install Playwright
-        if: ${{ !cancelled() }}
-        working-directory: e2e
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
-
       - name: Browser tests (Playwright)
+        # The shared UCC helpers are installed at e2e/ucc/ucc-helpers.js.
         if: ${{ !cancelled() }}
-        working-directory: e2e
+        uses: livehybrid/deploy-splunk-app-action/playwright@v1
+        with:
+          artifact-name: e2e-results-${{ matrix.splunk }}
+          ucc-helpers: ucc/ucc-helpers.js
         env:
           SPLUNK_WEB_URL: http://localhost:8000
           SPLUNK_MGMT_URL: https://localhost:8089
           SPLUNK_USER: admin
           SPLUNK_PASSWORD: Changeme1!
-        run: npx playwright test
-
-      - name: Upload Playwright screenshots and traces
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: e2e-results-${{ matrix.splunk }}
-          path: e2e/e2e-results/
-          if-no-files-found: ignore
 
       - name: Splunk logs on failure
         # Mock data only: synthetic, safe to print.
         if: failure()
-        working-directory: docker
-        run: |
-          docker compose logs --tail 300 splunk || true
-          docker exec ta_unifi_cloud_splunk sh -c 'tail -n 200 /opt/splunk/var/log/splunk/splunkd.log; tail -n 200 /opt/splunk/var/log/splunk/ta-unifi-cloud_*.log' || true
+        uses: livehybrid/deploy-splunk-app-action/splunk-docker/logs@v1
+        with:
+          services: splunk
+          container: ta_unifi_cloud_splunk
+          files: /opt/splunk/var/log/splunk/splunkd.log /opt/splunk/var/log/splunk/ta-unifi-cloud_*.log
+          tail: "200"
 
       - name: Tear down
         if: always()
-        working-directory: docker
-        run: docker compose down -v || true
+        uses: livehybrid/deploy-splunk-app-action/splunk-docker/teardown@v1
 
   live-cloud:
     # Real api.ui.com through the add-on in real Splunk (Cloud account, every
@@ -166,22 +157,22 @@ jobs:
       (github.event_name == 'schedule' ||
        github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    needs: splunk-versions
     runs-on: ubuntu-24.04
     permissions:
       contents: read
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - run: pip install --upgrade splunk-add-on-ucc-framework pytest
       - run: make -C docker build
       - name: Start Splunk
-        working-directory: docker
-        env:
-          SPLUNK_IMAGE_TAG: "10.6.0"
-        run: docker compose up -d --wait --wait-timeout 360
+        uses: livehybrid/deploy-splunk-app-action/splunk-docker/start@v1
+        with:
+          version: ${{ needs.splunk-versions.outputs.newest }}
       - name: Live cloud end to end (counts only)
         env:
           REQUIRE_LIVE: "tests/live/"
@@ -198,8 +189,9 @@ jobs:
         run: cat "${{ runner.temp }}/live-cloud-summary.json" 2>/dev/null || echo "no summary written"
       - name: Tear down
         if: always()
-        working-directory: docker
-        run: docker compose down -v >/dev/null 2>&1 || true
+        uses: livehybrid/deploy-splunk-app-action/splunk-docker/teardown@v1
+        with:
+          quiet: "true"
 
   live-local:
     # The add-on's collector against William's own console from a self-hosted
@@ -229,7 +221,7 @@ jobs:
   appinspect:
     name: quality-appinspect
     needs: package
-    uses: livehybrid/deploy-splunk-app-action/.github/workflows/appinspect-cli.yml@main
+    uses: livehybrid/deploy-splunk-app-action/.github/workflows/appinspect-cli.yml@v1
     with:
       tags: "cloud,future,private_victoria"
     secrets:
@@ -239,7 +231,7 @@ jobs:
     name: quality-appinspect-api
     needs:
       - appinspect
-    uses: livehybrid/deploy-splunk-app-action/.github/workflows/appinspect-api.yml@main
+    uses: livehybrid/deploy-splunk-app-action/.github/workflows/appinspect-api.yml@v1
     secrets:
       splunkbase_username: ${{ secrets.SPLUNKBASE_USERNAME }}
       splunkbase_password: ${{ secrets.SPLUNKBASE_PASSWORD }}
@@ -250,22 +242,21 @@ jobs:
     needs:
       - appinspect
       - integration-test
-    uses: livehybrid/deploy-splunk-app-action/.github/workflows/publish.yml@main
+    uses: livehybrid/deploy-splunk-app-action/.github/workflows/publish.yml@v1
 
   publish-splunkbase:
     # Tag runs only: needs the GitHub release (every CLI gate + integration
     # tests) and Splunk's hosted AppInspect. Uploads stay off unless the repo
-    # variable SPLUNKBASE_PUBLISH_ENABLED=true. Versions claimed: 10.0 and 10.6
-    # are tested in CI, the releases between share their runtimes.
+    # variable SPLUNKBASE_PUBLISH_ENABLED=true. The compatibility list is the
+    # shared splunk-versions.json, the same file the integration matrix uses.
     needs:
       - publish-gh
       - quality-appinspect-api
     permissions:
       contents: read
-    uses: livehybrid/deploy-splunk-app-action/.github/workflows/publish-splunkbase.yml@main
+    uses: livehybrid/deploy-splunk-app-action/.github/workflows/publish-splunkbase.yml@v1
     with:
       app_id: "7494"
-      splunk_versions: "10.6,10.5,10.4,10.3,10.2,10.1,10.0"
     secrets:
       splunkbase_username: ${{ secrets.SPLUNKBASE_USERNAME }}
       splunkbase_password: ${{ secrets.SPLUNKBASE_PASSWORD }}
