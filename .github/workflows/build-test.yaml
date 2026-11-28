@@ -39,30 +39,29 @@ jobs:
   package:
     # Skipped on the weekly schedule (tests only); its dependents skip too.
     if: github.event_name != 'schedule'
-    # ubuntu-24.04 because ubuntu-latest (26.04) has no Python 3.9.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Package app
         uses: livehybrid/deploy-splunk-app-action@v1
         with:
-          python-version: "3.9"
+          check-vendored-python: require
 
   unit-test:
     # The collector (package/bin/unifi_client.py) against the synthetic mock in
     # tests/mock: pagination, unsupported endpoints, an offline console, auth
     # failure, TLS verification on and off. No Splunk, no network, no secrets.
-    # 3.9 because the package is still built on it.
-    runs-on: ubuntu-24.04
+    # 3.13: the runtime on every supported Splunk, and what the package is built on.
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.13"]
+        python: ["3.13"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install pytest "requests>=2.32.5,<2.33.0"
+      - run: pip install pytest "requests>=2.32.5"
       - run: pytest tests/unit -v -ra -p no:cacheprovider
 
   integration-test:
@@ -88,7 +87,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.13"
 
       - name: Install UCC framework + pytest
         run: pip install --upgrade splunk-add-on-ucc-framework pytest
@@ -166,7 +165,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.13"
       - run: pip install --upgrade splunk-add-on-ucc-framework pytest
       - run: make -C docker build
       - name: Start Splunk

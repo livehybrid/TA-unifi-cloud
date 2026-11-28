@@ -78,7 +78,7 @@ All CI runs on GitHub Actions (`.github/workflows/build-test.yaml`):
 
 | Job | When | What |
 |-----|------|------|
-| `unit-test` | every push | the collector against a synthetic mock (`tests/mock`), Python 3.9 and 3.13: pagination, unsupported endpoints, an offline console, auth failure, TLS verification on and off, Site Manager paging |
+| `unit-test` | every push | the collector against a synthetic mock (`tests/mock`), Python 3.13: pagination, unsupported endpoints, an offline console, auth failure, TLS verification on and off, Site Manager paging |
 | `integration-test` | every push | the packaged add-on in real Splunk 10.4 and the newest 10.6 in Docker, against the same mock as a compose service: install, schemes, exact event counts per sourcetype for Cloud and Local accounts, status events, key never logged, input runs on the expected Python |
 | `live-cloud` | main, weekly, manual | real api.ui.com end to end in the newest Splunk 10.6 (repo secret `UNIFI_CLOUD_API_KEY`) |
 | `live-local` | main, weekly, manual | the collector against a real local console from a self-hosted runner (label `unifi-local`; secrets `UNIFI_LOCAL_URL`, `UNIFI_LOCAL_API_KEY`), no Splunk |
