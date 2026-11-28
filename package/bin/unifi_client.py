@@ -9,7 +9,7 @@ Two connection modes, one code path for the UniFi Network Integration API:
 * local: Network API key against the console itself,
   https://<console>/proxy/network/integration.
 
-Python 3.9 compatible (Splunk 10.1 and earlier run add-ons on 3.9).
+Runs on Python 3.13 (every supported Splunk, 10.4+).
 """
 from __future__ import annotations
 
