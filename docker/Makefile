@@ -41,7 +41,7 @@ certs: ## Throwaway self-signed certificate for the mock (CN/SAN mock)
 	chmod 644 $(REPO)/stage/certs/*.pem
 
 unit: ## Collector tests against the mock, no Splunk
-	cd $(REPO) && pytest tests/unit -v
+	cd $(REPO) && pytest tests/unit tests/ci -v
 
 up: ## Start Splunk (detached) and block until healthy
 	$(COMPOSE) up -d --wait --wait-timeout 360
@@ -58,6 +58,6 @@ logs: ## Tail Splunk logs
 	$(COMPOSE) logs -f $(SERVICE)
 
 test: ## Run the integration suite against the running container
-	cd $(REPO) && pytest tests/ --ignore=tests/live --ignore=tests/unit -v -ra
+	cd $(REPO) && pytest tests/ --ignore=tests/live --ignore=tests/unit --ignore=tests/ci -v -ra
 
 all: build up test down ## Full cycle: build, start, test, tear down
