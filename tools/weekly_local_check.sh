@@ -7,7 +7,8 @@
 #       bash tools/weekly_local_check.sh <40-character commit sha>
 #
 # It clones livehybrid/TA-unifi-cloud at exactly that commit into a temporary
-# directory, installs requests into a throwaway virtualenv and runs
+# directory, installs the hash-pinned packages in tools/weekly_requirements.txt
+# (requests and its dependencies, nothing else) into a throwaway virtualenv and runs
 # tests/live/live_local.py --counts-only: every resource collected or reported
 # unsupported, sites/devices/clients/networks non-empty, and page size 5 giving
 # the same record ids as page size 200. The temporary directory is removed on
@@ -57,7 +58,8 @@ if [[ "$(git -C "$work/repo" rev-parse HEAD)" != "$commit" ]]; then
     exit 3
 fi
 if ! python3 -m venv "$work/venv" >/dev/null 2>&1 ||
-   ! "$work/venv/bin/pip" install -q --disable-pip-version-check "requests>=2.34.2" >/dev/null 2>&1; then
+   ! "$work/venv/bin/pip" install -q --disable-pip-version-check --no-input --require-hashes \
+        --no-deps --only-binary :all: -r "$work/repo/tools/weekly_requirements.txt" >/dev/null 2>&1; then
     say "cannot create the virtualenv or install requests"
     exit 3
 fi
