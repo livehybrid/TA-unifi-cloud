@@ -43,7 +43,7 @@ test.beforeAll(async () => {
     rest = await ucc.restClient();
     // Setup only, through the add-on's handler so the key is stored the UCC way.
     const r = await rest.post(`/servicesNS/nobody/${APP}/${ROOT}_account`, {
-        name: ACCOUNT_NAME, connection_type: 'cloud', api_key: 'e2e-dummy-key', url: 'https://mock:8443', verify_ssl: '0',
+        name: ACCOUNT_NAME, connection_type: 'cloud', api_token: 'e2e-dummy-key', url: 'https://mock:8443', verify_ssl: '0',
     });
     expect([200, 201], `create account: ${r.status} ${r.body.slice(0, 300)}`).toContain(r.status);
 });

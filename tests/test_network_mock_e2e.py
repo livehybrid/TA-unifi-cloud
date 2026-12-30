@@ -37,10 +37,10 @@ SOURCETYPES = {
 }
 
 ACCOUNTS = {
-    "mock_cloud": {"connection_type": "cloud", "api_key": mock.GOOD_KEY, "url": MOCK_URL, "verify_ssl": "0"},
-    "mock_local": {"connection_type": "local", "api_key": mock.GOOD_KEY, "url": MOCK_URL, "verify_ssl": "0"},
-    "mock_local_badkey": {"connection_type": "local", "api_key": "not-the-key", "url": MOCK_URL, "verify_ssl": "0"},
-    "mock_local_verify": {"connection_type": "local", "api_key": mock.GOOD_KEY, "url": MOCK_URL, "verify_ssl": "1"},
+    "mock_cloud": {"connection_type": "cloud", "api_token": mock.GOOD_KEY, "url": MOCK_URL, "verify_ssl": "0"},
+    "mock_local": {"connection_type": "local", "api_token": mock.GOOD_KEY, "url": MOCK_URL, "verify_ssl": "0"},
+    "mock_local_badkey": {"connection_type": "local", "api_token": "not-the-key", "url": MOCK_URL, "verify_ssl": "0"},
+    "mock_local_verify": {"connection_type": "local", "api_token": mock.GOOD_KEY, "url": MOCK_URL, "verify_ssl": "1"},
 }
 
 # stanza -> (kind, account)

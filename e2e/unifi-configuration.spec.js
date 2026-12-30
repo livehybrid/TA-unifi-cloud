@@ -23,7 +23,7 @@ const entity = (field) => accountTab.entity.find((e) => e.field === field);
 // Visible label -> account conf key, written out rather than looked up by field
 // in globalConfig.json, so a remapped field cannot move the lookup with it.
 const ACCOUNT = {
-    name: 'Name', connection_type: 'Connection type', api_key: 'API key', url: 'Console URL',
+    name: 'Name', connection_type: 'Connection type', api_token: 'API key', url: 'Console URL',
     verify_ssl: 'Verify TLS certificate',
 };
 const LOCAL_OPTION = 'Local console (UniFi Network API key)';
@@ -83,7 +83,7 @@ test('account: create, edit and delete; the API key never comes back and lives i
     const name = `e2e_acct_${Date.now().toString(36)}`;
     // Dummy, unique per run so a hit in the DOM cannot be anything else.
     const secret = `e2e-dummy-key-${Math.random().toString(36).slice(2)}`;
-    const secretCheck = { app: APP, conf: ACCOUNT_CONF, stanza: name, field: 'api_key', secret,
+    const secretCheck = { app: APP, conf: ACCOUNT_CONF, stanza: name, field: 'api_token', secret,
         handlerPath: `/servicesNS/nobody/${APP}/${ROOT}_account/${name}` };
     const stanza = () => rest.confStanza(APP, ACCOUNT_CONF, name);
     try {
@@ -95,7 +95,7 @@ test('account: create, edit and delete; the API key never comes back and lives i
         await expect(d).toBeVisible();
         await ucc.fillText(d, ACCOUNT.name, name);
         await ucc.selectOption(page, d, ACCOUNT.connection_type, LOCAL_OPTION);
-        await ucc.fillText(d, ACCOUNT.api_key, secret);
+        await ucc.fillText(d, ACCOUNT.api_token, secret);
         await ucc.fillText(d, ACCOUNT.url, 'https://mock:8443');
         await ucc.setCheckbox(d, ACCOUNT.verify_ssl, false);
         await ucc.submitDialog(page, 'Add');
@@ -146,7 +146,7 @@ test('account: a non-https Console URL and an invalid name are refused and nothi
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     const d = ucc.dialog(page);
     await ucc.fillText(d, ACCOUNT.name, name);
-    await ucc.fillText(d, ACCOUNT.api_key, 'e2e-dummy-refused');
+    await ucc.fillText(d, ACCOUNT.api_token, 'e2e-dummy-refused');
     await ucc.fillText(d, ACCOUNT.url, 'http://mock:8443');
     await d.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(d.getByText(entity('url').validators[0].errorMsg).first()).toBeVisible();

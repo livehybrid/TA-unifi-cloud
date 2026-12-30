@@ -70,7 +70,7 @@
             {
               "type": "text",
               "label": "API key",
-              "field": "api_key",
+              "field": "api_token",
               "encrypted": true,
               "required": true,
               "help": "Cloud: a Site Manager API key from unifi.ui.com. Local: a key from UniFi Network, Settings, Control Plane, Integrations."

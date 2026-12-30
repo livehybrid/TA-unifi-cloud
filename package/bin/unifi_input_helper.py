@@ -33,7 +33,7 @@ def get_account(session_key, account_name):
     # Accounts made before 1.2.0 have only api_key: they are Cloud accounts.
     return {
         "connection_type": (acct.get("connection_type") or "cloud").strip().lower(),
-        "api_key": acct.get("api_key"),
+        "api_key": acct.get("api_token"),
         "url": acct.get("url") or "",
         "verify": unifi_client.is_true(acct.get("verify_ssl"), default=True),
     }
