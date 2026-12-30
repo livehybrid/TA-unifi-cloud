@@ -137,6 +137,9 @@ jobs:
           # package: the tests point their accounts at https://mock:8443 themselves.
           chmod -R 777 stage/TA-unifi-cloud
           make -C docker certs
+          # MUTANT: test a second ucc-gen build again instead of the tarball.
+          pip install splunk-add-on-ucc-framework >/dev/null
+          make -C docker build
 
       - name: Start Splunk and the mock (wait for health)
         uses: livehybrid/deploy-splunk-app-action/splunk-docker/start@v1
