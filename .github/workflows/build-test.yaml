@@ -8,8 +8,8 @@ on:
   pull_request: {}
   workflow_dispatch: {}
   schedule:
-    # Weekly run: unit, mock integration and both live jobs, so main's health
-    # (and the real APIs' shape) is always current.
+    # Weekly run: unit, mock integration and live-cloud, so main's health
+    # (and the real cloud API's shape) is always current.
     - cron: "47 6 * * 1"
 permissions:
   pull-requests: write
@@ -63,8 +63,10 @@ jobs:
 
   unit-test:
     # The collector (package/bin/unifi_client.py) against the synthetic mock in
-    # tests/mock: pagination, unsupported endpoints, an offline console, auth
-    # failure, TLS verification on and off. No Splunk, no network, no secrets.
+    # tests/mock and the recorded local-console replies in
+    # tests/fixtures/local_console, the capture tool's scrubbing, and the CI
+    # guard (tests/ci): every job runs on a GitHub-hosted runner. No Splunk, no
+    # network, no secrets.
     # 3.13: the runtime on every supported Splunk, and what the package is built on.
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -77,10 +79,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install pytest "requests>=2.32.5"
+      - run: pip install pytest pyyaml "requests>=2.32.5"
       # tests/upgrade holds the upgrade test's commit-based skip rule and its unit
       # tests (upgrade_from_release.py itself is not collected: no test_ prefix).
-      - run: pytest tests/unit tests/upgrade -v -ra -p no:cacheprovider
+      - run: pytest tests/unit tests/upgrade tests/ci -v -ra -p no:cacheprovider
 
   integration-test:
     name: integration-test (splunk-docker)
@@ -160,7 +162,7 @@ jobs:
           # The version the shipped tarball declares; test_installed_version.py
           # checks the running app reports the same string.
           EXPECT_APP_VERSION: ${{ steps.unpack.outputs.version }}
-        run: pytest tests/ --ignore=tests/live --ignore=tests/unit -v -ra -p no:cacheprovider
+        run: pytest tests/ --ignore=tests/live --ignore=tests/unit --ignore=tests/ci -v -ra -p no:cacheprovider
 
       - name: Inputs ran on the expected Python
         uses: livehybrid/deploy-splunk-app-action/splunk-docker/expected-python@v1
@@ -289,31 +291,6 @@ jobs:
         uses: livehybrid/deploy-splunk-app-action/splunk-docker/teardown@v1
         with:
           quiet: "true"
-
-  live-local:
-    # The add-on's collector against William's own console from a self-hosted
-    # runner on his LAN (label unifi-local), without Splunk: the full
-    # Splunk path is proven by integration-test (mock) and live-cloud. Same
-    # event rules as live-cloud: never pull requests, never other branches.
-    # live_local.py prints counts and field names only, never a traceback.
-    if: >-
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name == 'schedule' ||
-       github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'push' && github.ref == 'refs/heads/main'))
-    runs-on: [self-hosted, unifi-local]
-    permissions:
-      contents: read
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - name: Live local collector check (counts only)
-        env:
-          UNIFI_LOCAL_URL: ${{ secrets.UNIFI_LOCAL_URL }}
-          UNIFI_LOCAL_API_KEY: ${{ secrets.UNIFI_LOCAL_API_KEY }}
-          UNIFI_LOCAL_VERIFY: "0"
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 tests/live/live_local.py
 
   appinspect:
     name: quality-appinspect

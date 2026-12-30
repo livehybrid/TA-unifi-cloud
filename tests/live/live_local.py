@@ -17,6 +17,10 @@ Checks:
      (clients and statistics churn), and at least one of them needs more
      than one page of 5.
 Exit status 0 when all hold, 1 otherwise.
+
+--counts-only leaves out the field names, for tools/weekly_local_check.sh.
+The CI job that once ran this from a runner on William's network is gone
+(30 Dec 2026): the repository is public. It runs by hand or from that script.
 """
 from __future__ import annotations
 
@@ -54,7 +58,8 @@ def run(page_limit):
     return ids, fields, status
 
 
-def main():
+def main(argv=None):
+    counts_only = "--counts-only" in (sys.argv[1:] if argv is None else argv)
     failures = []
     try:
         ids, fields, status = run(uc.PAGE_LIMIT)
@@ -101,6 +106,8 @@ def main():
     if not multi_page:
         failures.append("no resource needed more than one page of %d" % SMALL_PAGE)
     summary["failures"] = failures
+    if counts_only:
+        del summary["fields"]
     print(json.dumps(summary, indent=2, sort_keys=True))
     return 1 if failures else 0
 

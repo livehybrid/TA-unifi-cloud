@@ -1,0 +1,10 @@
+{
+ "synthetic": true,
+ "note": "SYNTHETIC: a console that refuses the API key on its first request. Shape from tests/mock/unifi_mock.py. See README.md.",
+ "format": 1,
+ "page_limits": [200, 5],
+ "replies": {
+  "/v1/sites?limit=200&offset=0": {"status": 401, "body": {"statusCode": 401, "statusName": "UNAUTHORIZED", "code": "api.authentication.missing-credentials", "message": "Unauthorized"}},
+  "/v1/sites?limit=5&offset=0": {"status": 401, "body": {"statusCode": 401, "statusName": "UNAUTHORIZED", "code": "api.authentication.missing-credentials", "message": "Unauthorized"}}
+ }
+}
