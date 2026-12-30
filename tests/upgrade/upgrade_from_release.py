@@ -269,13 +269,22 @@ def _run_once(splunk, create=False):
             "states": _states(splunk, started)}
 
 
+SEP = "``splunk_cred_sep``"  # solnlib's CredentialManager stores a secret in chunks: <user>``splunk_cred_sep``<n>
+
+
 def _secret(splunk):
-    """(found, holds the release's key) for the account's entry in storage/passwords."""
+    """(found, holds the release's key) for the account's entries in storage/passwords,
+    plus the (realm, username) pairs seen under the realm for diagnostics (no secrets)."""
+    mine, seen = [], []
     for e in splunk.entries(f"{NS}/storage/passwords"):
         c = e["content"]
-        if c.get("realm") == REALM and c.get("username") == ACCOUNT:
-            return True, mock.GOOD_KEY in (c.get("clear_password") or "")
-    return False, False
+        if c.get("realm") != REALM:
+            continue
+        user = c.get("username") or ""
+        seen.append(user)
+        if user == ACCOUNT or user.startswith(ACCOUNT + SEP):
+            mine.append(c.get("clear_password") or "")
+    return bool(mine), mock.GOOD_KEY in "".join(mine), sorted(seen)
 
 
 def _conf(splunk, path):
@@ -364,11 +373,11 @@ def test_the_release_collected_with_the_key_it_stored(upgrade):
     assert _data(run["net"]) == EXPECTED_NET, _diag(upgrade)
     assert run["hosts"] == EXPECTED_HOSTS, _diag(upgrade)
     assert "auth_error" not in run["states"] and run["states"].get("ok"), _diag(upgrade)
-    assert upgrade["release_secret"] == (True, True), "the release stored no secret for the account" + _diag(upgrade)
+    assert upgrade["release_secret"][:2] == (True, True), "the release stored no secret for the account" + _diag(upgrade)
 
 
 def test_the_stored_key_survives(upgrade):
-    assert upgrade["new_secret"] == (True, True), (
+    assert upgrade["new_secret"][:2] == (True, True), (
         "the account's key is no longer in storage/passwords after the upgrade" + _diag(upgrade))
     stored = upgrade["account_conf"].get("api_key")
     assert stored and mock.GOOD_KEY not in stored, f"api_key in the conf file is {stored!r}, want it masked"
