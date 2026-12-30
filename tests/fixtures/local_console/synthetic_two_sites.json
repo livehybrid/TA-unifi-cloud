@@ -1,0 +1,774 @@
+{
+ "synthetic": true,
+ "note": "SYNTHETIC: built by hand from tests/mock/unifi_mock.py and the Network Integration API shapes the collector reads. No byte of it came from a real console. See README.md.",
+ "format": 1,
+ "page_limits": [
+  200,
+  5
+ ],
+ "replies": {
+  "/v1/sites/00000000-0000-4000-8000-000000000001/clients?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 7,
+    "totalCount": 7,
+    "data": [
+     {
+      "type": "WIRELESS",
+      "id": "00000000-0000-4000-8000-0000000000c9",
+      "name": "name-0021",
+      "connectedAt": "2026-12-01T08:01:00Z",
+      "ipAddress": "198.18.0.101",
+      "macAddress": "02:fa:ce:00:00:65",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000066",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRELESS",
+      "id": "00000000-0000-4000-8000-0000000000ca",
+      "name": "name-0022",
+      "connectedAt": "2026-12-01T08:02:00Z",
+      "ipAddress": "198.18.0.102",
+      "macAddress": "02:fa:ce:00:00:66",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000066",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRED",
+      "id": "00000000-0000-4000-8000-0000000000cb",
+      "name": "name-0023",
+      "connectedAt": "2026-12-01T08:03:00Z",
+      "ipAddress": "198.18.0.103",
+      "macAddress": "02:fa:ce:00:00:67",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000067",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRELESS",
+      "id": "00000000-0000-4000-8000-0000000000cc",
+      "name": "name-0024",
+      "connectedAt": "2026-12-01T08:04:00Z",
+      "ipAddress": "198.18.0.104",
+      "macAddress": "02:fa:ce:00:00:68",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000066",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRELESS",
+      "id": "00000000-0000-4000-8000-0000000000cd",
+      "name": "name-0025",
+      "connectedAt": "2026-12-01T08:05:00Z",
+      "ipAddress": "198.18.0.105",
+      "macAddress": "02:fa:ce:00:00:69",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000066",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRED",
+      "id": "00000000-0000-4000-8000-0000000000ce",
+      "name": "name-0026",
+      "connectedAt": "2026-12-01T08:06:00Z",
+      "ipAddress": "198.18.0.106",
+      "macAddress": "02:fa:ce:00:00:6a",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000067",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRELESS",
+      "id": "00000000-0000-4000-8000-0000000000cf",
+      "name": "name-0027",
+      "connectedAt": "2026-12-01T08:07:00Z",
+      "ipAddress": "198.18.0.107",
+      "macAddress": "02:fa:ce:00:00:6b",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000066",
+      "access": {
+       "type": "DEFAULT"
+      }
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/clients?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 5,
+    "totalCount": 7,
+    "data": [
+     {
+      "type": "WIRELESS",
+      "id": "00000000-0000-4000-8000-0000000000c9",
+      "name": "name-0021",
+      "connectedAt": "2026-12-01T08:01:00Z",
+      "ipAddress": "198.18.0.101",
+      "macAddress": "02:fa:ce:00:00:65",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000066",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRELESS",
+      "id": "00000000-0000-4000-8000-0000000000ca",
+      "name": "name-0022",
+      "connectedAt": "2026-12-01T08:02:00Z",
+      "ipAddress": "198.18.0.102",
+      "macAddress": "02:fa:ce:00:00:66",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000066",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRED",
+      "id": "00000000-0000-4000-8000-0000000000cb",
+      "name": "name-0023",
+      "connectedAt": "2026-12-01T08:03:00Z",
+      "ipAddress": "198.18.0.103",
+      "macAddress": "02:fa:ce:00:00:67",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000067",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRELESS",
+      "id": "00000000-0000-4000-8000-0000000000cc",
+      "name": "name-0024",
+      "connectedAt": "2026-12-01T08:04:00Z",
+      "ipAddress": "198.18.0.104",
+      "macAddress": "02:fa:ce:00:00:68",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000066",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRELESS",
+      "id": "00000000-0000-4000-8000-0000000000cd",
+      "name": "name-0025",
+      "connectedAt": "2026-12-01T08:05:00Z",
+      "ipAddress": "198.18.0.105",
+      "macAddress": "02:fa:ce:00:00:69",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000066",
+      "access": {
+       "type": "DEFAULT"
+      }
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/clients?limit=5&offset=5": {
+   "status": 200,
+   "body": {
+    "offset": 5,
+    "limit": 5,
+    "count": 2,
+    "totalCount": 7,
+    "data": [
+     {
+      "type": "WIRED",
+      "id": "00000000-0000-4000-8000-0000000000ce",
+      "name": "name-0026",
+      "connectedAt": "2026-12-01T08:06:00Z",
+      "ipAddress": "198.18.0.106",
+      "macAddress": "02:fa:ce:00:00:6a",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000067",
+      "access": {
+       "type": "DEFAULT"
+      }
+     },
+     {
+      "type": "WIRELESS",
+      "id": "00000000-0000-4000-8000-0000000000cf",
+      "name": "name-0027",
+      "connectedAt": "2026-12-01T08:07:00Z",
+      "ipAddress": "198.18.0.107",
+      "macAddress": "02:fa:ce:00:00:6b",
+      "uplinkDeviceId": "00000000-0000-4000-8000-000000000066",
+      "access": {
+       "type": "DEFAULT"
+      }
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/devices/00000000-0000-4000-8000-000000000065/statistics/latest": {
+   "status": 200,
+   "body": {
+    "uptimeSec": 86417,
+    "lastHeartbeatAt": "2026-12-30T09:00:01Z",
+    "nextHeartbeatAt": "2026-12-30T09:00:31Z",
+    "loadAverage1Min": 0.1,
+    "loadAverage5Min": 0.2,
+    "loadAverage15Min": 0.3,
+    "cpuUtilizationPct": 11.0,
+    "memoryUtilizationPct": 41.5,
+    "uplink": {
+     "txRateBps": 1000,
+     "rxRateBps": 2000
+    }
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/devices/00000000-0000-4000-8000-000000000066/statistics/latest": {
+   "status": 404,
+   "body": {
+    "statusCode": 404,
+    "statusName": "NOT_FOUND",
+    "code": "api.request.error",
+    "message": "Not found"
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/devices/00000000-0000-4000-8000-000000000067/statistics/latest": {
+   "status": 200,
+   "body": {
+    "uptimeSec": 259217,
+    "lastHeartbeatAt": "2026-12-30T09:00:03Z",
+    "nextHeartbeatAt": "2026-12-30T09:00:33Z",
+    "loadAverage1Min": 0.3,
+    "loadAverage5Min": 0.2,
+    "loadAverage15Min": 0.3,
+    "cpuUtilizationPct": 13.0,
+    "memoryUtilizationPct": 43.5,
+    "uplink": {
+     "txRateBps": 3000,
+     "rxRateBps": 6000
+    }
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/devices?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 3,
+    "totalCount": 3,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000065",
+      "macAddress": "02:fa:ce:00:00:01",
+      "ipAddress": "198.18.0.1",
+      "name": "name-0010",
+      "model": "UCG-Ultra",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "4.1.1",
+      "firmwareUpdatable": false,
+      "features": [
+       "accessPoint"
+      ],
+      "interfaces": [
+       "radios"
+      ]
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000066",
+      "macAddress": "02:fa:ce:00:00:02",
+      "ipAddress": "198.18.0.2",
+      "name": "name-0011",
+      "model": "U7-Pro",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "4.1.2",
+      "firmwareUpdatable": false,
+      "features": [
+       "accessPoint"
+      ],
+      "interfaces": [
+       "radios"
+      ]
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000067",
+      "macAddress": "02:fa:ce:00:00:03",
+      "ipAddress": "198.18.0.3",
+      "name": "name-0012",
+      "model": "USW-Lite-8-PoE",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "4.1.3",
+      "firmwareUpdatable": false,
+      "features": [
+       "switching"
+      ],
+      "interfaces": [
+       "ports"
+      ]
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/devices?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 3,
+    "totalCount": 3,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000065",
+      "macAddress": "02:fa:ce:00:00:01",
+      "ipAddress": "198.18.0.1",
+      "name": "name-0010",
+      "model": "UCG-Ultra",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "4.1.1",
+      "firmwareUpdatable": false,
+      "features": [
+       "accessPoint"
+      ],
+      "interfaces": [
+       "radios"
+      ]
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000066",
+      "macAddress": "02:fa:ce:00:00:02",
+      "ipAddress": "198.18.0.2",
+      "name": "name-0011",
+      "model": "U7-Pro",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "4.1.2",
+      "firmwareUpdatable": false,
+      "features": [
+       "accessPoint"
+      ],
+      "interfaces": [
+       "radios"
+      ]
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000067",
+      "macAddress": "02:fa:ce:00:00:03",
+      "ipAddress": "198.18.0.3",
+      "name": "name-0012",
+      "model": "USW-Lite-8-PoE",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "4.1.3",
+      "firmwareUpdatable": false,
+      "features": [
+       "switching"
+      ],
+      "interfaces": [
+       "ports"
+      ]
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/firewall/policies?limit=200&offset=0": {
+   "status": 400,
+   "body": {
+    "statusCode": 400,
+    "statusName": "BAD_REQUEST",
+    "code": "api.firewall.zone-based-firewall-not-configured",
+    "message": "Zone-based firewall is not configured"
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/firewall/policies?limit=5&offset=0": {
+   "status": 400,
+   "body": {
+    "statusCode": 400,
+    "statusName": "BAD_REQUEST",
+    "code": "api.firewall.zone-based-firewall-not-configured",
+    "message": "Zone-based firewall is not configured"
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/firewall/zones?limit=200&offset=0": {
+   "status": 400,
+   "body": {
+    "statusCode": 400,
+    "statusName": "BAD_REQUEST",
+    "code": "api.firewall.zone-based-firewall-not-configured",
+    "message": "Zone-based firewall is not configured"
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/firewall/zones?limit=5&offset=0": {
+   "status": 400,
+   "body": {
+    "statusCode": 400,
+    "statusName": "BAD_REQUEST",
+    "code": "api.firewall.zone-based-firewall-not-configured",
+    "message": "Zone-based firewall is not configured"
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/networks?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 2,
+    "totalCount": 2,
+    "data": [
+     {
+      "management": "GATEWAY",
+      "id": "00000000-0000-4000-8000-00000000012d",
+      "name": "name-0030",
+      "enabled": true,
+      "vlanId": 1,
+      "metadata": {
+       "origin": "USER_DEFINED"
+      },
+      "default": true
+     },
+     {
+      "management": "GATEWAY",
+      "id": "00000000-0000-4000-8000-00000000012e",
+      "name": "name-0031",
+      "enabled": true,
+      "vlanId": 20,
+      "metadata": {
+       "origin": "USER_DEFINED"
+      },
+      "default": false
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/networks?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 2,
+    "totalCount": 2,
+    "data": [
+     {
+      "management": "GATEWAY",
+      "id": "00000000-0000-4000-8000-00000000012d",
+      "name": "name-0030",
+      "enabled": true,
+      "vlanId": 1,
+      "metadata": {
+       "origin": "USER_DEFINED"
+      },
+      "default": true
+     },
+     {
+      "management": "GATEWAY",
+      "id": "00000000-0000-4000-8000-00000000012e",
+      "name": "name-0031",
+      "enabled": true,
+      "vlanId": 20,
+      "metadata": {
+       "origin": "USER_DEFINED"
+      },
+      "default": false
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/wifi/broadcasts?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "type": "STANDARD",
+      "id": "00000000-0000-4000-8000-000000000190",
+      "name": "name-0040",
+      "enabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED"
+      },
+      "network": {
+       "type": "NATIVE"
+      },
+      "securityConfiguration": {
+       "type": "WPA2_PERSONAL"
+      },
+      "broadcastingFrequenciesGHz": [
+       2.4,
+       5
+      ]
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000001/wifi/broadcasts?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "type": "STANDARD",
+      "id": "00000000-0000-4000-8000-000000000190",
+      "name": "name-0040",
+      "enabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED"
+      },
+      "network": {
+       "type": "NATIVE"
+      },
+      "securityConfiguration": {
+       "type": "WPA2_PERSONAL"
+      },
+      "broadcastingFrequenciesGHz": [
+       2.4,
+       5
+      ]
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/clients?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 0,
+    "totalCount": 0,
+    "data": []
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/clients?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 0,
+    "totalCount": 0,
+    "data": []
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/devices/00000000-0000-4000-8000-000000000068/statistics/latest": {
+   "status": 200,
+   "body": {
+    "uptimeSec": 345617,
+    "lastHeartbeatAt": "2026-12-30T09:00:04Z",
+    "nextHeartbeatAt": "2026-12-30T09:00:34Z",
+    "loadAverage1Min": 0.4,
+    "loadAverage5Min": 0.2,
+    "loadAverage15Min": 0.3,
+    "cpuUtilizationPct": 14.0,
+    "memoryUtilizationPct": 44.5,
+    "uplink": {
+     "txRateBps": 4000,
+     "rxRateBps": 8000
+    }
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/devices?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000068",
+      "macAddress": "02:fa:ce:00:00:04",
+      "ipAddress": "198.18.0.4",
+      "name": "name-0013",
+      "model": "U6-Lite",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "4.1.4",
+      "firmwareUpdatable": false,
+      "features": [
+       "accessPoint"
+      ],
+      "interfaces": [
+       "radios"
+      ]
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/devices?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000068",
+      "macAddress": "02:fa:ce:00:00:04",
+      "ipAddress": "198.18.0.4",
+      "name": "name-0013",
+      "model": "U6-Lite",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "4.1.4",
+      "firmwareUpdatable": false,
+      "features": [
+       "accessPoint"
+      ],
+      "interfaces": [
+       "radios"
+      ]
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/firewall/policies?limit=200&offset=0": {
+   "status": 400,
+   "body": {
+    "statusCode": 400,
+    "statusName": "BAD_REQUEST",
+    "code": "api.firewall.zone-based-firewall-not-configured",
+    "message": "Zone-based firewall is not configured"
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/firewall/policies?limit=5&offset=0": {
+   "status": 400,
+   "body": {
+    "statusCode": 400,
+    "statusName": "BAD_REQUEST",
+    "code": "api.firewall.zone-based-firewall-not-configured",
+    "message": "Zone-based firewall is not configured"
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/firewall/zones?limit=200&offset=0": {
+   "status": 400,
+   "body": {
+    "statusCode": 400,
+    "statusName": "BAD_REQUEST",
+    "code": "api.firewall.zone-based-firewall-not-configured",
+    "message": "Zone-based firewall is not configured"
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/firewall/zones?limit=5&offset=0": {
+   "status": 400,
+   "body": {
+    "statusCode": 400,
+    "statusName": "BAD_REQUEST",
+    "code": "api.firewall.zone-based-firewall-not-configured",
+    "message": "Zone-based firewall is not configured"
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/networks?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "management": "GATEWAY",
+      "id": "00000000-0000-4000-8000-00000000012f",
+      "name": "name-0032",
+      "enabled": true,
+      "vlanId": 1,
+      "metadata": {
+       "origin": "USER_DEFINED"
+      },
+      "default": true
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/networks?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "management": "GATEWAY",
+      "id": "00000000-0000-4000-8000-00000000012f",
+      "name": "name-0032",
+      "enabled": true,
+      "vlanId": 1,
+      "metadata": {
+       "origin": "USER_DEFINED"
+      },
+      "default": true
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/wifi/broadcasts?limit=200&offset=0": {
+   "status": 404,
+   "body": {
+    "statusCode": 404,
+    "statusName": "NOT_FOUND",
+    "code": "api.request.error",
+    "message": "Not found"
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000002/wifi/broadcasts?limit=5&offset=0": {
+   "status": 404,
+   "body": {
+    "statusCode": 404,
+    "statusName": "NOT_FOUND",
+    "code": "api.request.error",
+    "message": "Not found"
+   }
+  },
+  "/v1/sites?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 2,
+    "totalCount": 2,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "internalReference": "name-0001",
+      "name": "name-0002"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "internalReference": "name-0003",
+      "name": "name-0004"
+     }
+    ]
+   }
+  },
+  "/v1/sites?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 2,
+    "totalCount": 2,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "internalReference": "name-0001",
+      "name": "name-0002"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "internalReference": "name-0003",
+      "name": "name-0004"
+     }
+    ]
+   }
+  }
+ }
+}
