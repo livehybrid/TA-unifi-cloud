@@ -78,13 +78,18 @@ All CI runs on GitHub Actions (`.github/workflows/build-test.yaml`):
 
 | Job | When | What |
 |-----|------|------|
-| `unit-test` | every push | the collector against a synthetic mock (`tests/mock`), Python 3.13: pagination, unsupported endpoints, an offline console, auth failure, TLS verification on and off, Site Manager paging |
+| `unit-test` | every push | the collector against a synthetic mock (`tests/mock`), Python 3.13: pagination, unsupported endpoints, an offline console, auth failure, TLS verification on and off, Site Manager paging; the local-console collector against recorded replies (`tests/fixtures/local_console`); the capture tool's scrubbing; a guard that every job runs on a GitHub-hosted runner (`tests/ci`) |
 | `integration-test` | every push | the packaged add-on in real Splunk 10.4 and the newest 10.6 in Docker, against the same mock as a compose service: install, schemes, exact event counts per sourcetype for Cloud and Local accounts, status events, key never logged, input runs on the expected Python |
 | `live-cloud` | main, weekly, manual | real api.ui.com end to end in the newest Splunk 10.6 (repo secret `UNIFI_CLOUD_API_KEY`) |
-| `live-local` | main, weekly, manual | the collector against a real local console from a self-hosted runner (label `unifi-local`; secrets `UNIFI_LOCAL_URL`, `UNIFI_LOCAL_API_KEY`), no Splunk |
 
-The live jobs never run for pull requests and print counts and field names
+The live job never runs for pull requests and prints counts and field names
 only, never event data.
+
+Every job runs on a GitHub-hosted runner; `tests/ci/test_no_self_hosted.py`
+fails the build otherwise. A real local console is checked outside CI with
+`tools/weekly_local_check.sh` (counts only, no Splunk), and its replies are
+recorded, scrubbed, with `tools/capture_local_console.py`; see
+`tests/fixtures/local_console/README.md`.
 
 Locally: `make -C docker build up test down` (needs Docker, `ucc-gen`,
 `pytest`, `openssl`), or `make -C docker unit` for the collector tests alone.

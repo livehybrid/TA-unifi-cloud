@@ -41,7 +41,7 @@ certs: ## Throwaway self-signed certificate for the mock (CN/SAN mock)
 	chmod 644 $(REPO)/stage/certs/*.pem
 
 unit: ## Collector tests against the mock, no Splunk
-	cd $(REPO) && pytest tests/unit -v
+	cd $(REPO) && pytest tests/unit tests/ci -v
 
 up: ## Start Splunk (detached) and block until healthy
 	$(COMPOSE) up -d --wait --wait-timeout 360
