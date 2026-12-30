@@ -7,8 +7,16 @@
 # (requests <2.33, splunk-sdk <3) are gone. splunktaucclib >= 8.2.0 is required by
 # the current ucc-gen (>= 6.5.2).
 #
-requests>=2.34.2
-splunk-sdk>=3.0.2
-splunktaucclib>=8.2.0
-solnlib>=5.5.0
+# Each runtime library is capped below its next major, so a new major arrives as a
+# Dependabot pull request that runs the full Splunk matrix, instead of being vendored
+# unseen by the next build (solnlib 9.0.0 reached TA-uk-open-data's main that way on
+# 22 Dec 2026). The caps are the majors the last main build and the 1.3.0 release hold
+# (requests 2.34.2, splunk-sdk 3.0.x, splunktaucclib 8.2.0, solnlib 8.2.x). Raise a cap
+# in the same pull request that adopts the new major. certifi stays floor-only: a newer
+# CA bundle is always wanted. tests/ci/check_lib_caps.py enforces this in the package job.
+#
+requests>=2.34.2,<3
+splunk-sdk>=3.0.2,<4
+splunktaucclib>=8.2.0,<9
+solnlib>=5.5.0,<9
 certifi>=2026.11.20  # drops emSign ECC Root CA - G3 (eMudhra intermediate CA key compromise, Oct 2026); lib/ keeps whatever bundle it was built with
