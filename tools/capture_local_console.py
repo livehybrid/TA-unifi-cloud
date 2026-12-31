@@ -14,6 +14,12 @@ replaces private values with stable fakes:
   site and network names     ssid, hostname, description, note, label, ...)
   serial numbers             serial-nnnn
   host-like strings (a.b.c)  host-nnnn
+  times (ISO 8601, and epoch  made up: 2000-01-01T00:00:00Z plus one minute per
+  numbers under time keys)   distinct instant, in the originals' order
+
+Firewall policies are cut to the first KEEP_POLICIES (enough for two pages at
+page size 5), with totalCount made to match, so the fixture does not publish a
+home's whole firewall rule set.
 
 The same original always gets the same fake, in values and in request paths,
 so the fixture replays exactly. Before writing, every string is checked
@@ -76,6 +82,18 @@ FAKE_NAME = re.compile(r"^(name|serial|host)-\d{4,}$")
 FAKE_V4 = ipaddress.ip_network("198.18.0.0/15")
 FAKE_V6 = ipaddress.ip_network("2001:db8::/32")
 
+# Times. Real ones show when things in a home come and go, so every one is
+# replaced. The fakes keep the originals' order and sit in January 2000.
+ISO_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?\b")
+FAKE_EPOCH = datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc)
+FAKE_TIME_END = datetime.datetime(2000, 2, 1, tzinfo=datetime.timezone.utc)
+TIME_WORDS = ("time", "timestamp", "date", "seen", "since")
+# A device that still has UniFi's default name is named after its model, which
+# is kept. The model value is not a leak of the (faked) name.
+MODEL_KEYS = {"model", "shortname"}
+KEEP_POLICIES = 6
+POLICY_PATH = "/firewall/policies"
+
 
 NAME_WORDS = ("name", "ssid", "host", "label", "note", "descr", "alias", "owner", "user", "mail",
               "domain", "reference", "comment")
@@ -84,6 +102,22 @@ NAME_WORDS = ("name", "ssid", "host", "label", "note", "descr", "alias", "owner"
 def _name_key(key):
     k = (key or "").lower()
     return k not in NOT_NAME_KEYS and (k in NAME_KEYS or any(w in k for w in NAME_WORDS))
+
+
+def _time_key(key):
+    k = (key or "")
+    return k.endswith("At") or any(w in k.lower() for w in TIME_WORDS)
+
+
+def _epoch(v):
+    """Seconds since 1970 for an int that looks like a timestamp (s or ms), else None."""
+    if isinstance(v, bool) or not isinstance(v, int):
+        return None
+    if 10 ** 9 <= v < 10 ** 10:
+        return v
+    if 10 ** 12 <= v < 10 ** 13:
+        return v // 1000
+    return None
 
 
 def _serial_key(key):
@@ -109,6 +143,7 @@ class Scrubber(object):
     def __init__(self):
         self.fakes = {}      # original -> fake, one table so a value is faked once
         self.counts = {}     # category -> number of distinct originals
+        self.times = {}      # original time (string or int) -> fake, set by plan_times
 
     def _fake(self, category, original, make):
         if original not in self.fakes:
@@ -152,7 +187,35 @@ class Scrubber(object):
             return m.group(0)  # an API error code, also echoed in messages
         return self._fake("host", m.group(0).lower(), lambda n: "host-%04d" % n)
 
+    def plan_times(self, replies):
+        """Give every time in the replies a fake, in the originals' order."""
+        found = {}
+        for key, v in _values(replies):
+            if isinstance(v, str):
+                for m in ISO_RE.finditer(v):
+                    t = _parse_iso(m.group(0))
+                    if t is not None:
+                        found[m.group(0)] = t
+            elif _time_key(key) and _epoch(v) is not None:
+                found[v] = datetime.datetime.fromtimestamp(_epoch(v), datetime.timezone.utc)
+        # One fake per distinct instant, so the same moment written two ways
+        # (ISO text and an epoch number) stays the same moment.
+        rank = {t: n for n, t in enumerate(sorted(set(found.values())))}
+        for orig, t in found.items():
+            fake = FAKE_EPOCH + datetime.timedelta(minutes=rank[t])
+            if isinstance(orig, int):
+                secs = int(fake.timestamp())
+                self.times[orig] = secs * 1000 if orig >= 10 ** 12 else secs
+            else:
+                self.times[orig] = fake.strftime("%Y-%m-%dT%H:%M:%SZ")
+        if found:
+            self.counts["time"] = len(found)
+
+    def time(self, m):
+        return self.times.get(m.group(0), m.group(0))
+
     def text(self, s, hosts=True):
+        s = ISO_RE.sub(self.time, s)
         s = UUID_RE.sub(self.uuid, s)
         s = MAC_RE.sub(self.mac, s)
         s = IPV4_RE.sub(self.ipv4, s)
@@ -167,8 +230,12 @@ class Scrubber(object):
             return {k: self.value(x, k) for k, x in v.items()}
         if isinstance(v, list):
             return [self.value(x, key) for x in v]
+        if isinstance(v, int) and v in self.times and _time_key(key):
+            return self.times[v]
         if not isinstance(v, str) or v == "":
             return v
+        if ISO_RE.fullmatch(v):
+            return self.text(v, hosts=False)
         if _whole_id(v):
             return self.text(v)  # an id under a name-like key (hostId): fake it as an id
         if _serial_key(key):
@@ -199,6 +266,31 @@ def _private_key(key):
 def _fake_ip(s):
     ip = _ip(s)
     return ip is not None and (ip in FAKE_V4 if ip.version == 4 else ip in FAKE_V6)
+
+
+def _parse_iso(s):
+    t = s.replace(" ", "T").replace("Z", "+00:00")
+    if re.search(r"[+-]\d{4}$", t):
+        t = t[:-2] + ":" + t[-2:]
+    try:
+        d = datetime.datetime.fromisoformat(t)
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
+
+
+def _values(v, key=None):
+    """(key, value) for every scalar in a JSON value."""
+    if isinstance(v, dict):
+        for k, x in v.items():
+            for item in _values(x, k):
+                yield item
+    elif isinstance(v, list):
+        for x in v:
+            for item in _values(x, key):
+                yield item
+    else:
+        yield key, v
 
 
 def _strings(v, key=None):
@@ -232,8 +324,12 @@ def find_leaks(doc, originals=(), secrets=()):
     secrets = [s for s in secrets if s]
     for key, s in pairs:
         for o in originals:
-            if o in s:
+            if o in s and not ((key or "").lower() in MODEL_KEYS and s == o):
                 hit("original_value")
+        for m in ISO_RE.finditer(s):
+            t = _parse_iso(m.group(0))
+            if t is not None and not (FAKE_EPOCH <= t < FAKE_TIME_END):
+                hit("time")
         for sec in secrets:
             if sec in s:
                 hit("secret")
@@ -254,6 +350,10 @@ def find_leaks(doc, originals=(), secrets=()):
         if key is not None and s and _private_key(key) and not FAKE_NAME.match(s) and s not in GENERIC \
                 and not (FAKE_UUID.match(s) or FAKE_MAC.match(s) or _fake_ip(s)):
             hit("name")
+    for key, v in _values(replies):
+        if _time_key(key) and _epoch(v) is not None and \
+                not (FAKE_EPOCH.timestamp() <= _epoch(v) < FAKE_TIME_END.timestamp()):
+            hit("time")
     return leaks
 
 
@@ -295,8 +395,34 @@ def capture(url, key, verify):
     return session.replies, records
 
 
+def trim_policies(replies, keep=KEEP_POLICIES):
+    """Cut every firewall-policy page to the first `keep` records, as if the
+    console held only those. Pages past them are dropped, so a replay asks for
+    exactly the pages kept."""
+    out = {}
+    for path, reply in replies.items():
+        base, _, query = path.partition("?")
+        body = reply.get("body")
+        if not base.endswith(POLICY_PATH) or not isinstance(body, dict) or "data" not in body:
+            out[path] = reply
+            continue
+        offset = int(dict(urllib.parse.parse_qsl(query)).get("offset", 0))
+        if offset >= keep:
+            continue
+        body = dict(body)
+        body["data"] = list(body.get("data") or [])[:keep - offset]
+        if "count" in body:
+            body["count"] = len(body["data"])
+        if body.get("totalCount") is not None:
+            body["totalCount"] = min(int(body["totalCount"]), keep)
+        out[path] = dict(reply, body=body)
+    return out
+
+
 def build(replies):
+    replies = trim_policies(replies)
     scrubber = Scrubber()
+    scrubber.plan_times(replies)
     out = {}
     for path in sorted(replies):
         out[scrubber.path(path)] = scrubber.value(replies[path])

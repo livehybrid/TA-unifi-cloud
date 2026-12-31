@@ -21,14 +21,19 @@ mock (`tests/mock/unifi_mock.py`) and the API shapes the collector reads:
 So they prove the collector handles these shapes, not that a real console
 still sends them. Field names, error codes and enum values (`state`,
 `type`, `management`, `statusName`) are the mock's guesses at the real API and
-may differ. Values already use the fake forms the capture tool writes.
+may differ. Values, times included, already use the fake forms the capture tool writes.
 
 ## Capturing real replies (node-home)
 
 `tools/capture_local_console.py` calls the same read-only endpoints the
 collector calls (GET only, page sizes 200 and 5), then replaces every IP and
 MAC address, UUID, name, hostname, SSID, site and network name and serial with
-a stable fake. It never stores the key or the console address. It checks the
+a stable fake. Every time (ISO 8601, and epoch numbers under time keys) is
+replaced with a made-up one in January 2000, keeping the originals' order,
+because real times show when things in a home come and go. Firewall policies
+are cut to the first 6 per site (two pages at size 5), so the whole rule set is
+not published. Models, firmware versions and enumerations are kept; a device
+still named after its model is not a leak. It never stores the key or the console address. It checks the
 result again with an independent scan and **writes nothing** (exit 3) if
 anything still looks real. It prints counts only.
 
