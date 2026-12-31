@@ -102,7 +102,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: pip install pytest pyyaml "requests>=2.32.5"
-      - run: pytest tests/unit tests/ci -v -ra -p no:cacheprovider
+      # tests/upgrade holds the upgrade test's commit-based skip rule and its unit
+      # tests (upgrade_from_release.py itself is not collected: no test_ prefix).
+      - run: pytest tests/unit tests/upgrade tests/ci -v -ra -p no:cacheprovider
 
   integration-test:
     name: integration-test (splunk-docker)
@@ -113,7 +115,8 @@ jobs:
     if: github.actor != 'dependabot[bot]' && needs.splunk-versions.outputs.full == 'true'
     needs: [package, splunk-versions]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # The upgrade test restarts Splunk twice.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -155,6 +158,11 @@ jobs:
           [ -n "$v" ] || { echo "::error::no version in the tarball's app.conf"; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "::notice::Testing ${tarballs[0]} (app.conf version $v)"
+          # A second, untouched copy for the upgrade test: stage/ is the running app
+          # (Splunk's container writes into it, and the test swaps its contents), so the
+          # build the upgrade installs must come from somewhere else.
+          rm -r -f build && mkdir -p build/TA-unifi-cloud
+          tar -xzf "${tarballs[0]}" -C build/TA-unifi-cloud --strip-components=1
           # As make build does: the container's splunk user (another uid) writes
           # local/inputs.conf into the bind mount, so widen this throwaway copy, then
           # make the mock's throwaway certificate (stage/certs). Nothing is added to the
@@ -198,6 +206,23 @@ jobs:
           SPLUNK_MGMT_URL: https://localhost:8089
           SPLUNK_USER: admin
           SPLUNK_PASSWORD: Changeme1!
+
+      # Last, because it swaps the add-on under Splunk and restarts it: the latest
+      # release is installed and configured, then this build over it.
+      - name: Upgrade from the latest release
+        # Also after a red suite (like the browser tests), so one run says whether an
+        # upgrade works.
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SPLUNK_MGMT_URL: https://127.0.0.1:8089
+          SPLUNK_USER: admin
+          SPLUNK_PASSWORD: Changeme1!
+          SPLUNK_CONTAINER: ta_unifi_cloud_splunk
+          NEW_BUILD: build/TA-unifi-cloud
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: pytest tests/upgrade/upgrade_from_release.py -v -ra -p no:cacheprovider
 
       - name: Splunk logs on failure
         # Mock data only: synthetic, safe to print.
