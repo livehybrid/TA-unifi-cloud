@@ -208,6 +208,79 @@ def test_key_is_sent_in_the_header(monkeypatch):
     assert session.headers.get("X-API-KEY") == KEY
 
 
+# ---- synthetic_zone_firewall.json, by hand -----------------------------------
+# A console with the zone-based firewall on: zones and policies answer 200, the
+# policies over two pages of five. Shapes follow a real console's replies.
+
+ZF_SITE, ZF_DEV, ZF_NET, ZF_IN, ZF_OUT = uuid(0x201), uuid(0x202), uuid(0x203), uuid(0x204), uuid(0x205)
+ZF_SITE_FIELDS = {"unifi_connection": "local", "unifi_site_id": ZF_SITE, "unifi_site_name": "name-0201"}
+
+
+def test_zone_firewall_event_counts(monkeypatch):
+    events, _, _ = run(monkeypatch, load("synthetic_zone_firewall.json"))
+    assert {st: len(v) for st, v in events.items()} == {
+        "unifi:network:site": 1,
+        "unifi:network:device": 1,
+        "unifi:network:device:statistics": 1,
+        "unifi:network:network": 1,
+        "unifi:network:wifi": 1,
+        "unifi:network:firewall:zone": 2,
+        "unifi:network:firewall:policy": 6,      # 5 + 1 at page size 5
+    }
+
+
+def test_zone_firewall_status_event(monkeypatch):
+    _, statuses, _ = run(monkeypatch, load("synthetic_zone_firewall.json"))
+    assert statuses == [{
+        "connection_type": "local",
+        "state": "ok",
+        "sites": 1,
+        "resources": {"sites": 1, "devices": 1, "device_statistics": 1, "clients": 0,
+                      "networks": 1, "wifi_broadcasts": 1, "firewall_zones": 2,
+                      "firewall_policies": 6},
+        "unsupported": [],
+        "errors": {},
+    }]
+
+
+def test_zone_firewall_policy_event(monkeypatch):
+    events, _, _ = run(monkeypatch, load("synthetic_zone_firewall.json"))
+    policies = events["unifi:network:firewall:policy"]
+    assert [p["index"] for p in policies] == [10000, 10001, 10002, 10003, 10004, 10005]
+    assert policies[5] == dict({
+        "id": uuid(0x215), "enabled": True, "name": "name-0533", "index": 10005,
+        "action": {"type": "BLOCK", "allowReturnTraffic": False},
+        "source": {"zoneId": ZF_OUT, "trafficFilter": {"type": "IP_ADDRESS", "ipAddressFilter": {
+            "type": "IP_ADDRESSES", "matchOpposite": False,
+            "items": [{"type": "IP_ADDRESS", "value": "198.18.2.15"}]}}},
+        "destination": {"zoneId": ZF_OUT, "trafficFilter": {"type": "IP_ADDRESS", "ipAddressFilter": {
+            "type": "TRAFFIC_MATCHING_LIST", "matchOpposite": False, "trafficMatchingListId": uuid(0x207)}}},
+        "ipProtocolScope": {"ipVersion": "IPV4_AND_IPV6"}, "connectionStateFilter": ["NEW"],
+        "loggingEnabled": False, "reportFlowEnabled": True,
+        "metadata": {"origin": "SYSTEM_DEFINED", "configurable": False},
+    }, **ZF_SITE_FIELDS)
+
+
+def test_zone_firewall_zones_statistics_and_wifi(monkeypatch):
+    events, _, _ = run(monkeypatch, load("synthetic_zone_firewall.json"))
+    assert [(z["id"], z["networkIds"]) for z in events["unifi:network:firewall:zone"]] == [
+        (ZF_IN, [ZF_NET]), (ZF_OUT, [])]
+    (stats,) = events["unifi:network:device:statistics"]
+    assert stats["interfaces"] == {"radios": [{"frequencyGHz": 2.4, "txRetriesPct": 3.5},
+                                              {"frequencyGHz": 5, "txRetriesPct": 0.5}]}
+    assert stats["unifi_device_id"] == ZF_DEV
+    (wifi,) = events["unifi:network:wifi"]
+    assert (wifi["network"], wifi["broadcastingDeviceFilter"], wifi["securityConfiguration"]) == (
+        {"type": "SPECIFIC", "networkId": ZF_NET}, {"type": "DEVICES", "deviceIds": [ZF_DEV]},
+        {"type": "WPA2_ENTERPRISE"})
+
+
+def test_zone_firewall_same_events_at_both_page_sizes(monkeypatch):
+    big, _, _ = run(monkeypatch, load("synthetic_zone_firewall.json"), page_limit=200)
+    small, _, _ = run(monkeypatch, load("synthetic_zone_firewall.json"), page_limit=5)
+    assert big == small
+
+
 # ---- synthetic_auth_error.json -----------------------------------------------
 
 def test_auth_error_yields_only_a_status(monkeypatch):
@@ -227,7 +300,8 @@ ALL = sorted(os.path.basename(p) for p in glob.glob(os.path.join(FIXTURES, "*.js
 
 
 def test_fixtures_present():
-    assert {"synthetic_two_sites.json", "synthetic_auth_error.json"} <= set(ALL)
+    assert {"synthetic_two_sites.json", "synthetic_auth_error.json",
+            "synthetic_zone_firewall.json"} <= set(ALL)
 
 
 @pytest.mark.parametrize("name", ALL)
