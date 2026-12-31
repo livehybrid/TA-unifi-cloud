@@ -156,8 +156,8 @@ def test_two_sites_statistics_events(monkeypatch):
     stats = events["unifi:network:device:statistics"]
     assert [s["unifi_device_id"] for s in stats] == [uuid(0x65), uuid(0x67), uuid(0x68)]
     assert stats[1] == {
-        "uptimeSec": 259217, "lastHeartbeatAt": "2026-12-30T09:00:03Z",
-        "nextHeartbeatAt": "2026-12-30T09:00:33Z", "loadAverage1Min": 0.3,
+        "uptimeSec": 259217, "lastHeartbeatAt": "2000-01-30T09:00:03Z",
+        "nextHeartbeatAt": "2000-01-30T09:00:33Z", "loadAverage1Min": 0.3,
         "loadAverage5Min": 0.2, "loadAverage15Min": 0.3, "cpuUtilizationPct": 13.0,
         "memoryUtilizationPct": 43.5, "uplink": {"txRateBps": 3000, "rxRateBps": 6000},
         "unifi_connection": "local", "unifi_site_id": SITE_A, "unifi_site_name": "name-0002",
@@ -178,7 +178,7 @@ def test_two_sites_clients_span_two_pages_of_five(monkeypatch):
     assert [c["name"] for c in clients] == ["name-%04d" % n for n in range(21, 28)]
     assert clients[6] == {
         "type": "WIRELESS", "id": uuid(0xcf), "name": "name-0027",
-        "connectedAt": "2026-12-01T08:07:00Z", "ipAddress": "198.18.0.107",
+        "connectedAt": "2000-01-01T08:07:00Z", "ipAddress": "198.18.0.107",
         "macAddress": "02:fa:ce:00:00:6b", "uplinkDeviceId": uuid(0x66),
         "access": {"type": "DEFAULT"},
         "unifi_connection": "local", "unifi_site_id": SITE_A, "unifi_site_name": "name-0002",
