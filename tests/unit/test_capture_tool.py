@@ -165,3 +165,78 @@ def build_and_check(raw):
     doc, scrubber = capture.build(raw)
     assert capture.find_leaks(doc, originals=list(scrubber.fakes)) == {}
     return doc, scrubber
+
+
+# ---- a device still named after its model ------------------------------------
+
+def test_device_named_after_its_model_is_not_a_leak():
+    # Two real devices kept UniFi's default name, which is their model. The
+    # name is faked, the model is kept, and that must not stop the capture.
+    raw = {"/v1/x": {"status": 200, "body": {"data": [
+        {"name": "USW Flex Mini", "model": "USW Flex Mini", "macAddress": "a4:83:e7:12:34:56"}]}}}
+    doc, _ = build_and_check(raw)
+    rec = doc["replies"]["/v1/x"]["body"]["data"][0]
+    assert rec["name"].startswith("name-") and rec["model"] == "USW Flex Mini"
+
+
+def test_model_exception_covers_only_an_exact_model_value():
+    def leaks(rec):
+        doc = {"replies": {"/v1/x": {"status": 200, "body": {"data": [rec]}}}}
+        return capture.find_leaks(doc, originals=["Kitchen AP"]).get("original_value", 0)
+    assert leaks({"model": "Kitchen AP"}) == 0
+    assert leaks({"model": "Kitchen AP 2"}) == 1       # more than the model: still a leak
+    assert leaks({"state": "Kitchen AP"}) == 1         # any other field: still a leak
+
+
+# ---- times -------------------------------------------------------------------
+
+REAL_TIMES = ["2026-12-31T02:13:45Z", "2026-12-30T23:59:01.250Z", "2026-12-31T03:40:00+00:00"]
+
+
+def test_times_are_replaced_in_order_and_checked():
+    raw = {"/v1/x": {"status": 200, "body": {"data": [
+        {"connectedAt": REAL_TIMES[0], "lastHeartbeatAt": REAL_TIMES[1], "updatedAt": REAL_TIMES[2],
+         "lastSeen": 1798683225, "firstSeenMs": 1798683225000, "uptimeSec": 259217,
+         "message": "seen at " + REAL_TIMES[0]}]}}}
+    # The raw reply itself fails the check: 3 ISO fields, 1 in text, 2 epochs.
+    assert capture.find_leaks({"replies": raw}).get("time") == 6
+    doc, _ = build_and_check(raw)
+    text = json.dumps(doc["replies"])
+    for t in REAL_TIMES + ["2026-", "1798683225"]:
+        assert t not in text
+    rec = doc["replies"]["/v1/x"]["body"]["data"][0]
+    # Order kept: 23:59 on the 30th first, then 02:13:45 (the epochs are that
+    # same instant, so they get the same fake), then 03:40.
+    assert rec["lastHeartbeatAt"] == "2000-01-01T00:00:00Z"
+    assert rec["connectedAt"] == "2000-01-01T00:01:00Z"
+    assert rec["message"] == "seen at 2000-01-01T00:01:00Z"
+    assert rec["lastSeen"] == 946684860 and rec["firstSeenMs"] == 946684860000
+    assert rec["updatedAt"] == "2000-01-01T00:02:00Z"
+    assert rec["uptimeSec"] == 259217                  # a duration, not a time: kept
+
+
+def test_capture_refuses_when_times_are_left_in_place(env, tmp_path, monkeypatch):
+    monkeypatch.setattr(capture.Scrubber, "plan_times", lambda self, replies: None)
+    out = tmp_path / "home.json"
+    assert capture.main(["--out", str(out)]) == 3
+    assert not out.exists()
+
+
+# ---- firewall policies -------------------------------------------------------
+
+def test_capture_keeps_only_the_first_firewall_policies(env, tmp_path, monkeypatch):
+    out = tmp_path / "home.json"
+    assert capture.main(["--out", str(out)]) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    pages = {p: r for p, r in doc["replies"].items() if "/firewall/policies?" in p}
+    big = pages["/v1/sites/site-a1/firewall/policies?limit=200&offset=0"]["body"]
+    assert len(big["data"]) == 6 and big["totalCount"] == 6      # the mock serves 57
+    assert sorted(p for p in pages if "site-a1" in p) == [
+        "/v1/sites/site-a1/firewall/policies?limit=200&offset=0",
+        "/v1/sites/site-a1/firewall/policies?limit=5&offset=0",
+        "/v1/sites/site-a1/firewall/policies?limit=5&offset=5"]
+    import test_local_console_replay as replay
+    for limit in doc["page_limits"]:
+        events, _, session = replay.run(monkeypatch, doc, page_limit=limit)
+        assert session.unmatched == []
+        assert len(events["unifi:network:firewall:policy"]) == 6 + 6   # mock site-a1 57 and site-a2 9, both cut to 6
