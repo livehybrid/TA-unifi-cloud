@@ -51,8 +51,8 @@ jobs:
           [ "$full" = true ] || echo "::notice::Branch push: unit and package only. Open a pull request for the full matrix."
 
   package:
-    # Skipped on the weekly schedule (tests only); its dependents skip too.
-    if: github.event_name != 'schedule'
+    # Every run packages, the weekly schedule included: the Splunk jobs install the
+    # tarball this job builds, so the weekly run also rebuilds against new libraries.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -111,7 +111,7 @@ jobs:
     # No secrets. Full-matrix runs only (PRs, main, tags, schedule, dispatch). Dependabot actors still skip it
     # (estate policy: their PRs need build + AppInspect only).
     if: github.actor != 'dependabot[bot]' && needs.splunk-versions.outputs.full == 'true'
-    needs: splunk-versions
+    needs: [package, splunk-versions]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -130,13 +130,37 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install UCC framework + pytest
-        run: pip install --upgrade splunk-add-on-ucc-framework pytest
+      - name: Install pytest
+        run: pip install pytest
 
-      - name: Build add-on into stage/
-        # make build widens stage/ to 777 itself (local runs need it too).
+      - name: Download package
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Unpack the shipped tarball into stage/
+        # The tests install the artefact the release ships (dist/*.tar.gz from the
+        # package job), not a second ucc-gen build made here.
+        id: unpack
         shell: bash
-        run: make -C docker build
+        run: |
+          set -euo pipefail
+          tarballs=(dist/TA-unifi-cloud-*.tar.gz)
+          [ "${#tarballs[@]}" = 1 ] || { echo "::error::expected one dist tarball, found ${#tarballs[@]}"; exit 1; }
+          rm -r -f stage && mkdir -p stage/TA-unifi-cloud
+          tar -xzf "${tarballs[0]}" -C stage/TA-unifi-cloud --strip-components=1
+          # The version the package declares, read from the tarball itself.
+          v=$(tar -xzOf "${tarballs[0]}" TA-unifi-cloud/default/app.conf | sed -n 's/^version *= *//p' | head -n 1)
+          [ -n "$v" ] || { echo "::error::no version in the tarball's app.conf"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "::notice::Testing ${tarballs[0]} (app.conf version $v)"
+          # As make build does: the container's splunk user (another uid) writes
+          # local/inputs.conf into the bind mount, so widen this throwaway copy, then
+          # make the mock's throwaway certificate (stage/certs). Nothing is added to the
+          # package: the tests point their accounts at https://mock:8443 themselves.
+          chmod -R 777 stage/TA-unifi-cloud
+          make -C docker certs
 
       - name: Start Splunk and the mock (wait for health)
         uses: livehybrid/deploy-splunk-app-action/splunk-docker/start@v1
@@ -149,6 +173,9 @@ jobs:
           SPLUNK_USER: admin
           SPLUNK_PASSWORD: Changeme1!
           SPLUNK_CONTAINER: ta_unifi_cloud_splunk
+          # The version the shipped tarball declares; test_installed_version.py
+          # checks the running app reports the same string.
+          EXPECT_APP_VERSION: ${{ steps.unpack.outputs.version }}
         run: pytest tests/ --ignore=tests/live --ignore=tests/unit --ignore=tests/ci -v -ra -p no:cacheprovider
 
       - name: Inputs ran on the expected Python
@@ -197,18 +224,47 @@ jobs:
       (github.event_name == 'schedule' ||
        github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'push' && github.ref == 'refs/heads/main'))
-    needs: splunk-versions
+    needs: [package, splunk-versions]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      # download-artifact reads the package job's dist artefact.
+      actions: read
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install --upgrade splunk-add-on-ucc-framework pytest
-      - run: make -C docker build
+      - run: pip install pytest
+      - name: Download package
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Unpack the shipped tarball into stage/
+        # The tests install the artefact the release ships (dist/*.tar.gz from the
+        # package job), not a second ucc-gen build made here.
+        id: unpack
+        shell: bash
+        run: |
+          set -euo pipefail
+          tarballs=(dist/TA-unifi-cloud-*.tar.gz)
+          [ "${#tarballs[@]}" = 1 ] || { echo "::error::expected one dist tarball, found ${#tarballs[@]}"; exit 1; }
+          rm -r -f stage && mkdir -p stage/TA-unifi-cloud
+          tar -xzf "${tarballs[0]}" -C stage/TA-unifi-cloud --strip-components=1
+          # The version the package declares, read from the tarball itself.
+          v=$(tar -xzOf "${tarballs[0]}" TA-unifi-cloud/default/app.conf | sed -n 's/^version *= *//p' | head -n 1)
+          [ -n "$v" ] || { echo "::error::no version in the tarball's app.conf"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "::notice::Testing ${tarballs[0]} (app.conf version $v)"
+          # As make build does: the container's splunk user (another uid) writes
+          # local/inputs.conf into the bind mount, so widen this throwaway copy, then
+          # make the mock's throwaway certificate (stage/certs). Nothing is added to the
+          # package: the tests point their accounts at https://mock:8443 themselves.
+          chmod -R 777 stage/TA-unifi-cloud
+          make -C docker certs
       - name: Start Splunk
         uses: livehybrid/deploy-splunk-app-action/splunk-docker/start@v1
         with:
