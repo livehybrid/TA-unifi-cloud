@@ -19,7 +19,10 @@
 #
 # Environment:
 #   UNIFI_LOCAL_URL      required, https://<console address>
-#   UNIFI_LOCAL_API_KEY  required, a UniFi Network API key (read-only use)
+#   UNIFI_LOCAL_API_KEY  required, a UniFi Network API key. This script only reads,
+#                        but the key's own rights are set on the console: create a
+#                        view-only key for it. A key made by an owner account has
+#                        full owner rights, far more than this check needs.
 #   UNIFI_LOCAL_VERIFY   optional, 1 to verify TLS (default 0: self-signed)
 #   AIOS_SCRATCH/TMPDIR  optional, where the temporary directory goes
 #
