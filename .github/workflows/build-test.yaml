@@ -61,6 +61,28 @@ jobs:
         with:
           check-vendored-python: require
 
+      - name: Fetch the shared package checks
+        uses: actions/checkout@v7
+        with:
+          repository: livehybrid/deploy-splunk-app-action
+          ref: v1
+          path: .shared-action
+
+      - name: Runtime libraries are capped below the next major
+        run: python3 tests/ci/check_lib_caps.py
+
+      - name: The tarball declares python.required = 3.13 on every input and REST handler
+        # The verify step of the shared app-package action, run on the tarball the job
+        # just built: every inputs.conf stanza and python REST handler must carry
+        # python.required = 3.13 and python.version = python3 (AppInspect 4.4 fails
+        # anything else), and the version stamps must agree with the ref. ucc-gen
+        # writes a timestamp build, hence BUILD_SCHEME keep.
+        if: ${{ !cancelled() }}
+        env:
+          REQUIRE_PYTHON: "3.13"
+          BUILD_SCHEME: keep
+        run: python3 .shared-action/scripts/verify_package.py dist/TA-unifi-cloud-*.tar.gz TA-unifi-cloud
+
   unit-test:
     # The collector (package/bin/unifi_client.py) against the synthetic mock in
     # tests/mock and the recorded local-console replies in
