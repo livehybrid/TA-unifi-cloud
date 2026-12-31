@@ -1,0 +1,883 @@
+{
+ "synthetic": true,
+ "note": "Hand-written. Shapes follow a real console's replies (31 Dec 2026, zone-based firewall on); every value is invented. See README.md.",
+ "format": 1,
+ "page_limits": [
+  200,
+  5
+ ],
+ "replies": {
+  "/v1/sites/00000000-0000-4000-8000-000000000201/clients?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 0,
+    "totalCount": 0,
+    "data": []
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/clients?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 0,
+    "totalCount": 0,
+    "data": []
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/devices/00000000-0000-4000-8000-000000000202/statistics/latest": {
+   "status": 200,
+   "body": {
+    "uptimeSec": 4242,
+    "lastHeartbeatAt": "2000-01-02T10:00:00Z",
+    "nextHeartbeatAt": "2000-01-02T10:00:30Z",
+    "loadAverage1Min": 0.5,
+    "loadAverage5Min": 0.4,
+    "loadAverage15Min": 0.3,
+    "cpuUtilizationPct": 12.5,
+    "memoryUtilizationPct": 40.0,
+    "uplink": {
+     "txRateBps": 1000,
+     "rxRateBps": 2000
+    },
+    "interfaces": {
+     "radios": [
+      {
+       "frequencyGHz": 2.4,
+       "txRetriesPct": 3.5
+      },
+      {
+       "frequencyGHz": 5,
+       "txRetriesPct": 0.5
+      }
+     ]
+    }
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/devices?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000202",
+      "macAddress": "02:fa:ce:00:02:01",
+      "ipAddress": "198.18.2.1",
+      "name": "name-0202",
+      "model": "MOCK-AP",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "1.0.0",
+      "firmwareUpdatable": false,
+      "features": [
+       "accessPoint"
+      ],
+      "interfaces": [
+       "ports",
+       "radios"
+      ]
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/devices?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000202",
+      "macAddress": "02:fa:ce:00:02:01",
+      "ipAddress": "198.18.2.1",
+      "name": "name-0202",
+      "model": "MOCK-AP",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "1.0.0",
+      "firmwareUpdatable": false,
+      "features": [
+       "accessPoint"
+      ],
+      "interfaces": [
+       "ports",
+       "radios"
+      ]
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/firewall/policies?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 6,
+    "totalCount": 6,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000210",
+      "enabled": true,
+      "name": "name-0528",
+      "index": 10000,
+      "action": {
+       "type": "ALLOW",
+       "allowReturnTraffic": true
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000204",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.10"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000205"
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4"
+      },
+      "connectionStateFilter": [
+       "NEW",
+       "ESTABLISHED"
+      ],
+      "loggingEnabled": true,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000211",
+      "enabled": true,
+      "name": "name-0529",
+      "index": 10001,
+      "action": {
+       "type": "BLOCK",
+       "allowReturnTraffic": false
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000205",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.11"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000204"
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4_AND_IPV6"
+      },
+      "connectionStateFilter": [
+       "NEW"
+      ],
+      "loggingEnabled": false,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000212",
+      "enabled": true,
+      "name": "name-0530",
+      "index": 10002,
+      "action": {
+       "type": "ALLOW",
+       "allowReturnTraffic": true
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000205",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.12"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000204"
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4_AND_IPV6"
+      },
+      "connectionStateFilter": [
+       "ESTABLISHED",
+       "RELATED"
+      ],
+      "loggingEnabled": true,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "SYSTEM_DEFINED",
+       "configurable": false
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000213",
+      "enabled": true,
+      "name": "name-0531",
+      "index": 10003,
+      "action": {
+       "type": "BLOCK",
+       "allowReturnTraffic": false
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000204",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.13"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000204"
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4"
+      },
+      "connectionStateFilter": [
+       "NEW"
+      ],
+      "loggingEnabled": false,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000214",
+      "enabled": true,
+      "name": "name-0532",
+      "index": 10004,
+      "action": {
+       "type": "ALLOW",
+       "allowReturnTraffic": true
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000204",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.14"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000205"
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4"
+      },
+      "connectionStateFilter": [
+       "NEW",
+       "ESTABLISHED",
+       "RELATED"
+      ],
+      "loggingEnabled": true,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000215",
+      "enabled": true,
+      "name": "name-0533",
+      "index": 10005,
+      "action": {
+       "type": "BLOCK",
+       "allowReturnTraffic": false
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000205",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.15"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000205",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "TRAFFIC_MATCHING_LIST",
+         "matchOpposite": false,
+         "trafficMatchingListId": "00000000-0000-4000-8000-000000000207"
+        }
+       }
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4_AND_IPV6"
+      },
+      "connectionStateFilter": [
+       "NEW"
+      ],
+      "loggingEnabled": false,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "SYSTEM_DEFINED",
+       "configurable": false
+      }
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/firewall/policies?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 5,
+    "totalCount": 6,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000210",
+      "enabled": true,
+      "name": "name-0528",
+      "index": 10000,
+      "action": {
+       "type": "ALLOW",
+       "allowReturnTraffic": true
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000204",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.10"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000205"
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4"
+      },
+      "connectionStateFilter": [
+       "NEW",
+       "ESTABLISHED"
+      ],
+      "loggingEnabled": true,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000211",
+      "enabled": true,
+      "name": "name-0529",
+      "index": 10001,
+      "action": {
+       "type": "BLOCK",
+       "allowReturnTraffic": false
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000205",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.11"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000204"
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4_AND_IPV6"
+      },
+      "connectionStateFilter": [
+       "NEW"
+      ],
+      "loggingEnabled": false,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000212",
+      "enabled": true,
+      "name": "name-0530",
+      "index": 10002,
+      "action": {
+       "type": "ALLOW",
+       "allowReturnTraffic": true
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000205",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.12"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000204"
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4_AND_IPV6"
+      },
+      "connectionStateFilter": [
+       "ESTABLISHED",
+       "RELATED"
+      ],
+      "loggingEnabled": true,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "SYSTEM_DEFINED",
+       "configurable": false
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000213",
+      "enabled": true,
+      "name": "name-0531",
+      "index": 10003,
+      "action": {
+       "type": "BLOCK",
+       "allowReturnTraffic": false
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000204",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.13"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000204"
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4"
+      },
+      "connectionStateFilter": [
+       "NEW"
+      ],
+      "loggingEnabled": false,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000214",
+      "enabled": true,
+      "name": "name-0532",
+      "index": 10004,
+      "action": {
+       "type": "ALLOW",
+       "allowReturnTraffic": true
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000204",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.14"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000205"
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4"
+      },
+      "connectionStateFilter": [
+       "NEW",
+       "ESTABLISHED",
+       "RELATED"
+      ],
+      "loggingEnabled": true,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      }
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/firewall/policies?limit=5&offset=5": {
+   "status": 200,
+   "body": {
+    "offset": 5,
+    "limit": 5,
+    "count": 1,
+    "totalCount": 6,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000215",
+      "enabled": true,
+      "name": "name-0533",
+      "index": 10005,
+      "action": {
+       "type": "BLOCK",
+       "allowReturnTraffic": false
+      },
+      "source": {
+       "zoneId": "00000000-0000-4000-8000-000000000205",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "IP_ADDRESSES",
+         "matchOpposite": false,
+         "items": [
+          {
+           "type": "IP_ADDRESS",
+           "value": "198.18.2.15"
+          }
+         ]
+        }
+       }
+      },
+      "destination": {
+       "zoneId": "00000000-0000-4000-8000-000000000205",
+       "trafficFilter": {
+        "type": "IP_ADDRESS",
+        "ipAddressFilter": {
+         "type": "TRAFFIC_MATCHING_LIST",
+         "matchOpposite": false,
+         "trafficMatchingListId": "00000000-0000-4000-8000-000000000207"
+        }
+       }
+      },
+      "ipProtocolScope": {
+       "ipVersion": "IPV4_AND_IPV6"
+      },
+      "connectionStateFilter": [
+       "NEW"
+      ],
+      "loggingEnabled": false,
+      "reportFlowEnabled": true,
+      "metadata": {
+       "origin": "SYSTEM_DEFINED",
+       "configurable": false
+      }
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/firewall/zones?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 2,
+    "totalCount": 2,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000204",
+      "name": "name-0204",
+      "networkIds": [
+       "00000000-0000-4000-8000-000000000203"
+      ],
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000205",
+      "name": "name-0205",
+      "networkIds": [],
+      "metadata": {
+       "origin": "SYSTEM_DEFINED",
+       "configurable": false
+      }
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/firewall/zones?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 2,
+    "totalCount": 2,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000204",
+      "name": "name-0204",
+      "networkIds": [
+       "00000000-0000-4000-8000-000000000203"
+      ],
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000205",
+      "name": "name-0205",
+      "networkIds": [],
+      "metadata": {
+       "origin": "SYSTEM_DEFINED",
+       "configurable": false
+      }
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/networks?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "management": "GATEWAY",
+      "id": "00000000-0000-4000-8000-000000000203",
+      "name": "name-0203",
+      "enabled": true,
+      "vlanId": 10,
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      },
+      "zoneId": "00000000-0000-4000-8000-000000000204",
+      "default": false
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/networks?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "management": "GATEWAY",
+      "id": "00000000-0000-4000-8000-000000000203",
+      "name": "name-0203",
+      "enabled": true,
+      "vlanId": 10,
+      "metadata": {
+       "origin": "USER_DEFINED",
+       "configurable": true
+      },
+      "zoneId": "00000000-0000-4000-8000-000000000204",
+      "default": false
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/wifi/broadcasts?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "type": "STANDARD",
+      "id": "00000000-0000-4000-8000-000000000206",
+      "name": "name-0206",
+      "enabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED"
+      },
+      "network": {
+       "type": "SPECIFIC",
+       "networkId": "00000000-0000-4000-8000-000000000203"
+      },
+      "securityConfiguration": {
+       "type": "WPA2_ENTERPRISE"
+      },
+      "broadcastingDeviceFilter": {
+       "type": "DEVICES",
+       "deviceIds": [
+        "00000000-0000-4000-8000-000000000202"
+       ]
+      },
+      "broadcastingFrequenciesGHz": [
+       2.4,
+       5
+      ]
+     }
+    ]
+   }
+  },
+  "/v1/sites/00000000-0000-4000-8000-000000000201/wifi/broadcasts?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "type": "STANDARD",
+      "id": "00000000-0000-4000-8000-000000000206",
+      "name": "name-0206",
+      "enabled": true,
+      "metadata": {
+       "origin": "USER_DEFINED"
+      },
+      "network": {
+       "type": "SPECIFIC",
+       "networkId": "00000000-0000-4000-8000-000000000203"
+      },
+      "securityConfiguration": {
+       "type": "WPA2_ENTERPRISE"
+      },
+      "broadcastingDeviceFilter": {
+       "type": "DEVICES",
+       "deviceIds": [
+        "00000000-0000-4000-8000-000000000202"
+       ]
+      },
+      "broadcastingFrequenciesGHz": [
+       2.4,
+       5
+      ]
+     }
+    ]
+   }
+  },
+  "/v1/sites?limit=200&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 200,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000201",
+      "internalReference": "default",
+      "name": "name-0201"
+     }
+    ]
+   }
+  },
+  "/v1/sites?limit=5&offset=0": {
+   "status": 200,
+   "body": {
+    "offset": 0,
+    "limit": 5,
+    "count": 1,
+    "totalCount": 1,
+    "data": [
+     {
+      "id": "00000000-0000-4000-8000-000000000201",
+      "internalReference": "default",
+      "name": "name-0201"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -9,13 +9,14 @@ add-on's local-console collector (`package/bin/unifi_client.py`, the code
 ## What is synthetic
 
 **Every file here today is SYNTHETIC** (`"synthetic": true` inside the file).
-None of it came from a real console. They were written by hand from the repo's
+No value in them came from a real console. They were written by hand from the repo's
 mock (`tests/mock/unifi_mock.py`) and the API shapes the collector reads:
 
 | File | What it holds |
 |------|---------------|
 | `synthetic_two_sites.json` | two sites; 4 devices, one of them (mid-list) without statistics (404); 7 clients (two pages of 5); 3 networks; Wi-Fi on site A only (site B answers 404); no zone-based firewall (400 `api.firewall.zone-based-firewall-not-configured`). Replies for page sizes 200 and 5. |
 | `synthetic_auth_error.json` | the console refuses the key (401) on the first request. |
+| `synthetic_zone_firewall.json` | one site with the zone-based firewall on: 2 zones, 6 policies (two pages of 5, one with a traffic-matching-list filter); statistics with per-radio interfaces; Wi-Fi tied to a network and to devices; no clients. The shapes follow a real console's replies, captured privately on 31 Dec 2026 and not committed; every value is invented. |
 
 So they prove the collector handles these shapes, not that a real console
 still sends them. Field names, error codes and enum values (`state`,
